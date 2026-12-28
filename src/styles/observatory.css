@@ -1,0 +1,385 @@
+@import "tailwindcss";
+
+:root {
+  --bg: #f6f1e8;
+  --bg-soft: #efe9dd;
+  --surface: #fffdf9;
+  --surface-glass: rgba(255, 253, 249, 0.84);
+  --ink: #1f1b18;
+  --ink-body: #4b433c;
+  --ink-muted: #7b7065;
+  --coral: #c96442;
+  --coral-soft: rgba(201, 100, 66, 0.12);
+  --sage: #5f8470;
+  --sage-soft: rgba(95, 132, 112, 0.13);
+  --brass: #b89352;
+  --line: #e3dacb;
+  --line-strong: #d3c6b4;
+
+  --serif: "Newsreader", "Noto Serif SC", Georgia, "Songti SC", serif;
+  --sans: "Noto Sans SC", -apple-system, BlinkMacSystemFont, "PingFang SC", "Microsoft YaHei", sans-serif;
+  --mono: "IBM Plex Mono", ui-monospace, "Cascadia Mono", Consolas, monospace;
+}
+
+@layer base {
+  * {
+    box-sizing: border-box;
+  }
+
+  html,
+  body {
+    margin: 0;
+    padding: 0;
+    min-height: 100%;
+    background: var(--bg);
+    color: var(--ink);
+    font-family: var(--sans);
+    font-size: 15px;
+    line-height: 1.78;
+    overflow-x: clip;
+    -webkit-font-smoothing: antialiased;
+  }
+
+  ::selection {
+    background: rgba(201, 100, 66, 0.18);
+    color: var(--ink);
+  }
+}
+
+.studio-backdrop {
+  position: fixed;
+  inset: 0;
+  pointer-events: none;
+  z-index: 0;
+  background:
+    radial-gradient(ellipse 65% 55% at 88% 8%, rgba(201, 100, 66, 0.08), transparent 64%),
+    radial-gradient(ellipse 58% 50% at 10% 90%, rgba(95, 132, 112, 0.1), transparent 65%),
+    var(--bg);
+}
+
+.font-serif-ed {
+  font-family: var(--serif);
+}
+
+.font-mono-tech {
+  font-family: var(--mono);
+}
+
+/* Soft page transition curtain rule */
+#transition-rule {
+  position: fixed;
+  left: 0;
+  right: 0;
+  top: 0;
+  height: 3px;
+  z-index: 65;
+  pointer-events: none;
+  background: linear-gradient(90deg, var(--sage), var(--coral), var(--brass));
+  transform: scaleX(0);
+  opacity: 0;
+}
+
+/* Pill nav link */
+.pill-nav-link {
+  position: relative;
+  display: inline-flex;
+  align-items: center;
+  padding: 6px 13px;
+  border-radius: 999px;
+  font-size: 13px;
+  font-weight: 500;
+  color: var(--ink-muted);
+  transition: color 0.22s ease, background-color 0.22s ease, box-shadow 0.22s ease;
+  white-space: nowrap;
+}
+.pill-nav-link:hover {
+  color: var(--ink);
+  background: rgba(31, 27, 24, 0.045);
+}
+.pill-nav-link.active {
+  color: var(--ink);
+  background: var(--surface);
+  box-shadow: 0 1px 4px rgba(31, 27, 24, 0.08), 0 0 0 1px var(--line);
+}
+
+/* Soft warm cards */
+.paper-card {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 4px 20px rgba(66, 51, 37, 0.045);
+  transition: transform 0.36s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.28s ease, box-shadow 0.36s ease;
+}
+.paper-card:hover {
+  transform: translateY(-4px);
+  border-color: var(--line-strong);
+  box-shadow: 0 16px 36px rgba(66, 51, 37, 0.09);
+}
+
+/* Ledger row for Notes */
+.ledger-row {
+  border-bottom: 1px solid var(--line);
+  transition: background-color 0.25s ease, padding-left 0.3s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.25s ease;
+}
+.ledger-row:hover {
+  background: rgba(255, 253, 249, 0.8);
+  border-bottom-color: var(--coral);
+  padding-left: 10px;
+}
+.ledger-row:hover .ledger-arrow {
+  transform: translate(4px, -3px);
+  color: var(--coral);
+}
+.ledger-arrow {
+  transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1), color 0.25s ease;
+}
+
+/* Gallery photo print frame */
+.photo-print {
+  background: var(--surface);
+  border: 1px solid var(--line);
+  box-shadow: 0 6px 22px rgba(66, 51, 37, 0.07);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.3s ease;
+}
+.photo-print:hover {
+  transform: translateY(-5px) rotate(-0.4deg);
+  border-color: var(--coral);
+  box-shadow: 0 18px 40px rgba(66, 51, 37, 0.13);
+}
+
+/* Seal stamp */
+.seal-418 {
+  border: 1.5px solid var(--coral);
+  color: var(--coral);
+  background: rgba(201, 100, 66, 0.05);
+  transform: rotate(-7deg);
+  transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), background-color 0.3s ease, box-shadow 0.3s ease;
+}
+.seal-418:hover {
+  transform: rotate(0deg) scale(1.06);
+  background: rgba(201, 100, 66, 0.12);
+  box-shadow: 0 8px 20px rgba(201, 100, 66, 0.18);
+}
+
+/* SVG subtle loops */
+@keyframes barPulse {
+  0%, 100% { transform: scaleY(0.32); }
+  50% { transform: scaleY(1); }
+}
+.wave-bar {
+  transform-origin: bottom center;
+  animation: barPulse 1.8s ease-in-out infinite;
+}
+@keyframes floatSlow {
+  0%, 100% { transform: translateY(0); }
+  50% { transform: translateY(-6px); }
+}
+.float-slow {
+  animation: floatSlow 4.2s ease-in-out infinite;
+}
+
+/* Markdown article typography (Warm Claude Paper Reading Style) */
+.md-prose h2 {
+  font-family: var(--serif);
+  font-size: 1.55rem;
+  font-weight: 500;
+  color: var(--ink);
+  margin-top: 2.35rem;
+  margin-bottom: 0.85rem;
+  scroll-margin-top: 108px;
+}
+.md-prose h3 {
+  font-family: var(--serif);
+  font-size: 1.22rem;
+  color: var(--sage);
+  margin-top: 1.75rem;
+  margin-bottom: 0.6rem;
+}
+.md-prose p {
+  color: var(--ink-body);
+  margin-bottom: 1.2rem;
+  line-height: 1.92;
+}
+.md-prose ul,
+.md-prose ol {
+  margin: 0.8rem 0 1.2rem 1.4rem;
+  color: var(--ink-body);
+}
+.md-prose li {
+  margin-bottom: 0.45rem;
+  list-style: disc;
+}
+.md-prose ol li {
+  list-style: decimal;
+}
+.md-prose blockquote {
+  border-left: 3px solid var(--coral);
+  padding: 0.75rem 1.2rem;
+  margin: 1.5rem 0;
+  border-radius: 0 10px 10px 0;
+  background: rgba(201, 100, 66, 0.06);
+  color: var(--ink);
+  font-family: var(--serif);
+  font-style: italic;
+}
+.md-prose code {
+  font-family: var(--mono);
+  font-size: 0.86em;
+  background: var(--bg-soft);
+  color: #a1472a;
+  padding: 0.14em 0.44em;
+  border-radius: 5px;
+}
+.md-prose pre {
+  background: #231f1c;
+  color: #f4eee4;
+  border-radius: 14px;
+  padding: 1.1rem 1.3rem;
+  overflow-x: auto;
+  margin: 1.4rem 0;
+  box-shadow: 0 10px 28px rgba(31, 27, 24, 0.12);
+}
+.md-prose pre code {
+  background: transparent;
+  padding: 0;
+  color: #f4eee4;
+  font-size: 0.84rem;
+  line-height: 1.72;
+}
+.md-prose a {
+  color: var(--coral);
+  text-decoration: underline;
+  text-underline-offset: 3px;
+}
+.md-prose hr {
+  border: 0;
+  border-top: 1px solid var(--line);
+  margin: 2rem 0;
+}
+.md-prose mark {
+  background: rgba(207, 178, 124, 0.34);
+  color: var(--ink);
+  padding: 0.08em 0.32em;
+  border-radius: 4px;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+}
+.md-prose img {
+  display: block;
+  max-width: 100%;
+  height: auto;
+  margin: 1.4rem auto;
+  border-radius: 14px;
+  border: 1px solid var(--line);
+  box-shadow: 0 8px 24px rgba(66, 51, 37, 0.08);
+  background: var(--bg);
+}
+.md-prose table {
+  width: 100%;
+  border-collapse: collapse;
+  margin: 1.5rem 0;
+  font-size: 0.9rem;
+  display: block;
+  overflow-x: auto;
+}
+.md-prose thead {
+  background: var(--bg-soft);
+}
+.md-prose th,
+.md-prose td {
+  border: 1px solid var(--line);
+  padding: 0.6rem 0.85rem;
+  text-align: left;
+  vertical-align: top;
+}
+.md-prose th {
+  font-weight: 600;
+  color: var(--ink);
+  white-space: nowrap;
+}
+.md-prose td {
+  color: var(--ink-body);
+}
+.md-prose h1 {
+  font-family: var(--serif);
+  font-size: 1.85rem;
+  font-weight: 500;
+  color: var(--ink);
+  margin-top: 1.8rem;
+  margin-bottom: 1rem;
+}
+.md-prose strong {
+  color: var(--ink);
+  font-weight: 600;
+}
+.md-prose .md-callout {
+  border-left: 3px solid var(--sage);
+  background: var(--sage-soft);
+  border-radius: 0 12px 12px 0;
+  padding: 0.9rem 1.15rem;
+  margin: 1.4rem 0;
+  font-family: inherit;
+  font-style: normal;
+}
+.md-prose .md-callout-label {
+  font-family: var(--mono);
+  font-size: 0.72rem;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
+  color: var(--sage);
+  font-weight: 600;
+  margin-bottom: 0.35rem;
+}
+
+/* Warm Cream Boot Sequence Shutters (borrowed rhythm, fresh Claude palette) */
+.boot-shutter {
+  position: absolute;
+  left: 0;
+  right: 0;
+  height: 50%;
+  background: #f3ece0;
+  z-index: 3;
+  transition: transform 0.92s cubic-bezier(0.76, 0, 0.24, 1);
+}
+.boot-shutter-top {
+  top: 0;
+  border-bottom: 1px solid rgba(201, 100, 66, 0.35);
+}
+.boot-shutter-bottom {
+  bottom: 0;
+  border-top: 1px solid rgba(201, 100, 66, 0.35);
+}
+.boot-aperture-open .boot-shutter-top { transform: translateY(-102%); }
+.boot-aperture-open .boot-shutter-bottom { transform: translateY(102%); }
+
+.boot-wordmark {
+  opacity: 0;
+  transform: translateY(12px) scale(0.97);
+  filter: blur(5px);
+  transition: opacity 0.48s cubic-bezier(0.22, 1, 0.36, 1), transform 0.62s cubic-bezier(0.22, 1, 0.36, 1), filter 0.48s ease;
+}
+.boot-show-name .boot-wordmark {
+  opacity: 1;
+  transform: translateY(0) scale(1);
+  filter: blur(0);
+}
+.boot-launch-exit .boot-wordmark {
+  opacity: 0;
+  transform: scale(1.12);
+  filter: blur(8px);
+  transition: opacity 0.5s ease, transform 0.58s cubic-bezier(0.55, 0, 0.85, 0.36), filter 0.5s ease;
+}
+.boot-sub-clip {
+  clip-path: inset(0 100% 0 0);
+  transition: clip-path 0.58s cubic-bezier(0.22, 1, 0.36, 1) 0.12s;
+}
+.boot-show-name .boot-sub-clip {
+  clip-path: inset(0 0% 0 0);
+}
+
+.motion-paused *,
+.motion-paused *::before,
+.motion-paused *::after {
+  animation-duration: 0.001ms !important;
+  animation-iteration-count: 1 !important;
+  transition-duration: 0.08s !important;
+}
