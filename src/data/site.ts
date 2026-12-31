@@ -1251,8 +1251,23 @@ export const GALLERY_ITEMS: GalleryItem[] = [
     thumbKey: "gallery/thumbs/cam-2021-04-19-250.jpg",
   },
   {
-    id: "pic-P438",
+    id: "pic-card-2020-10-23",
     frameNo: "65A",
+    title: "校园公寓证",
+    series: "人像",
+    date: "2020.10.23",
+    location: "校园回忆",
+    tags: ["人像", "校园", "回忆", "2020"],
+    camera: "MEIZU 16th",
+    exif: "1080×810 · JPEG",
+    caption: "留存的一张大学公寓证纪念照（已模糊联系电话）。",
+    aspect: "wide",
+    r2Key: "gallery/2020/10/2020-10-23_233849_card.jpg",
+    thumbKey: "gallery/thumbs/pic-card-2020-10-23.jpg",
+  },
+  {
+    id: "pic-P438",
+    frameNo: "66A",
     title: "2020 春日口罩留影",
     series: "人像",
     date: "2020.03.12",
@@ -1267,7 +1282,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "pic-P439",
-    frameNo: "66A",
+    frameNo: "67A",
     title: "操场旁四人西装合影",
     series: "人像",
     date: "2019.11.17",
@@ -1281,7 +1296,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "pic-P443",
-    frameNo: "67A",
+    frameNo: "68A",
     title: "教室黑板前三人合影",
     series: "人像",
     date: "2019.11.17",
@@ -1295,7 +1310,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "pic-P448",
-    frameNo: "68A",
+    frameNo: "69A",
     title: "操场绿茵三人全身照",
     series: "人像",
     date: "2019.11.17",
@@ -1309,7 +1324,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "pic-P459",
-    frameNo: "69A",
+    frameNo: "70A",
     title: "操场五人西装合影",
     series: "人像",
     date: "2019.11.17",
@@ -1324,7 +1339,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "pic-P466",
-    frameNo: "70A",
+    frameNo: "71A",
     title: "走廊俯拍西装大自拍",
     series: "人像",
     date: "2019.11.08",
@@ -1339,7 +1354,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "pic-P468",
-    frameNo: "71A",
+    frameNo: "72A",
     title: "走廊七人正装合影",
     series: "人像",
     date: "2019.11.08",
@@ -1354,7 +1369,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "pic-P504",
-    frameNo: "72A",
+    frameNo: "73A",
     title: "高楼夹缝的金橙日落",
     series: "风景",
     date: "往期收藏",
@@ -1369,7 +1384,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "pic-P507",
-    frameNo: "73A",
+    frameNo: "74A",
     title: "雾雪笼罩的山坡雪道",
     series: "风景",
     date: "往期收藏",
@@ -1384,7 +1399,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "pic-P541",
-    frameNo: "74A",
+    frameNo: "75A",
     title: "海边暮色三联画",
     series: "人像",
     date: "往期收藏",
@@ -1399,7 +1414,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "pic-P543",
-    frameNo: "75A",
+    frameNo: "76A",
     title: "阳光穿透竹林水畔",
     series: "风景",
     date: "往期收藏",
@@ -1414,7 +1429,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "pic-P549",
-    frameNo: "76A",
+    frameNo: "77A",
     title: "宝塔前的温馨合影",
     series: "人像",
     date: "往期收藏",
@@ -1429,7 +1444,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "pic-P550",
-    frameNo: "77A",
+    frameNo: "78A",
     title: "冬日旅行三人自拍",
     series: "人像",
     date: "往期收藏",
@@ -1444,7 +1459,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "pic-P551",
-    frameNo: "78A",
+    frameNo: "79A",
     title: "泳池边欢乐合影",
     series: "人像",
     date: "往期收藏",
@@ -1459,7 +1474,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "pic-P552",
-    frameNo: "79A",
+    frameNo: "80A",
     title: "汉服与校园走廊合影",
     series: "人像",
     date: "往期收藏",
@@ -1474,7 +1489,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "pic-P554",
-    frameNo: "80A",
+    frameNo: "81A",
     title: "青春大合照",
     series: "人像",
     date: "往期收藏",
@@ -1489,7 +1504,7 @@ export const GALLERY_ITEMS: GalleryItem[] = [
   },
   {
     id: "pic-P568",
-    frameNo: "81A",
+    frameNo: "82A",
     title: "清晰日常自拍",
     series: "人像",
     date: "往期收藏",
