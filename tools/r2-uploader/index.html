@@ -1,0 +1,541 @@
+<!doctype html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>magicyan418 · R2 相册上传器</title>
+  <style>
+    :root {
+      --bg: #f6f1e8;
+      --surface: #fffdf8;
+      --bg-soft: #ebe3d5;
+      --ink: #1f1b18;
+      --ink-body: #3e3730;
+      --ink-muted: #7b7065;
+      --line: #e2d9cb;
+      --coral: #c96442;
+      --coral-soft: #f6e4dc;
+      --sage: #5f8470;
+      --sage-soft: #e5eee8;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: "Noto Sans SC", "Microsoft YaHei", system-ui, sans-serif;
+      min-height: 100vh;
+    }
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 20;
+      background: rgba(246, 241, 232, 0.94);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--line);
+      padding: 14px 24px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .brand { display: flex; align-items: center; gap: 10px; }
+    .logo {
+      width: 30px; height: 30px; border-radius: 9px;
+      background: var(--coral); color: #fff;
+      display: grid; place-items: center; font-weight: 700; font-size: 14px;
+    }
+    .title { font-weight: 600; font-size: 15px; }
+    .subtitle { font-size: 11px; color: var(--ink-muted); font-family: ui-monospace, Consolas, monospace; }
+    .tabs {
+      display: inline-flex; padding: 3px; border-radius: 999px;
+      background: var(--bg-soft); border: 1px solid var(--line);
+    }
+    .tab {
+      border: 0; background: transparent; padding: 6px 14px; border-radius: 999px;
+      font-size: 12px; color: var(--ink-muted); cursor: pointer; font-weight: 500;
+    }
+    .tab.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+    .badge {
+      display: inline-flex; align-items: center; gap: 6px;
+      padding: 4px 10px; border-radius: 999px; font-size: 11px;
+      background: var(--sage-soft); color: var(--sage);
+      font-family: ui-monospace, Consolas, monospace;
+    }
+    .badge.warn { background: var(--coral-soft); color: var(--coral); }
+    main { max-width: 980px; margin: 0 auto; padding: 24px; }
+    .dropzone {
+      border: 2px dashed #d3c6b3;
+      border-radius: 22px;
+      background: var(--surface);
+      padding: 36px 24px;
+      text-align: center;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .dropzone:hover, .dropzone.drag {
+      border-color: var(--coral);
+      background: #fff9f5;
+      transform: translateY(-1px);
+    }
+    .dropzone h2 { margin: 8px 0 6px; font-size: 18px; font-weight: 600; }
+    .dropzone p { margin: 0; font-size: 12px; color: var(--ink-muted); line-height: 1.7; }
+    .queue { margin-top: 20px; display: grid; gap: 16px; }
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 16px;
+      display: grid;
+      grid-template-columns: 220px 1fr;
+      gap: 18px;
+      box-shadow: 0 4px 18px rgba(66, 51, 37, 0.05);
+    }
+    @media (max-width: 720px) { .card { grid-template-columns: 1fr; } }
+    .preview {
+      position: relative;
+      border-radius: 12px;
+      overflow: hidden;
+      background: #ebe3d5;
+      aspect-ratio: 4/3;
+    }
+    .preview img, .preview video {
+      width: 100%; height: 100%; object-fit: cover; display: block;
+    }
+    .preview .live-vid {
+      position: absolute; inset: 0; opacity: 0; transition: opacity 0.25s ease; pointer-events: none;
+    }
+    .preview:hover .live-vid { opacity: 1; }
+    .pill {
+      position: absolute; top: 8px; left: 8px;
+      background: rgba(255, 253, 248, 0.88);
+      border: 1px solid rgba(31, 27, 24, 0.1);
+      color: var(--ink);
+      font-size: 10px; padding: 3px 8px; border-radius: 999px;
+      font-family: ui-monospace, Consolas, monospace; font-weight: 600;
+    }
+    .pill.live { background: rgba(201, 100, 66, 0.92); color: #fff; border-color: transparent; }
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+    .full { grid-column: 1 / -1; }
+    label { display: block; font-size: 11px; color: var(--ink-muted); margin-bottom: 4px; }
+    input, select, textarea {
+      width: 100%;
+      padding: 8px 11px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--bg);
+      color: var(--ink);
+      font-size: 13px;
+      font-family: inherit;
+      outline: none;
+    }
+    input:focus, select:focus, textarea:focus { border-color: var(--coral); }
+    textarea { resize: vertical; min-height: 54px; }
+    .actions {
+      grid-column: 1 / -1;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between;
+      gap: 10px; padding-top: 8px; border-top: 1px solid var(--line);
+    }
+    .checks { display: flex; flex-wrap: wrap; gap: 14px; font-size: 12px; color: var(--ink-body); }
+    .checks label { display: inline-flex; align-items: center; gap: 6px; margin: 0; cursor: pointer; }
+    .checks input { width: auto; }
+    .btn {
+      border: 0; border-radius: 999px; padding: 8px 18px;
+      font-size: 12px; font-weight: 600; cursor: pointer; transition: 0.15s;
+    }
+    .btn-primary { background: var(--coral); color: #fff; }
+    .btn-primary:hover { background: #b55636; }
+    .btn-primary:disabled { opacity: 0.55; cursor: wait; }
+    .btn-ghost { background: var(--bg-soft); color: var(--ink-body); }
+    .btn-danger { background: #fae8e3; color: #b54229; }
+    .result-box {
+      grid-column: 1 / -1;
+      padding: 10px 12px;
+      border-radius: 10px;
+      background: var(--sage-soft);
+      color: #2f4f3d;
+      font-size: 12px;
+      display: flex; flex-wrap: wrap; align-items: center; justify-content: space-between; gap: 8px;
+    }
+    .r2-grid {
+      display: grid; grid-template-columns: repeat(auto-fill, minmax(220px, 1fr)); gap: 14px;
+    }
+    .r2-card {
+      background: var(--surface); border: 1px solid var(--line); border-radius: 14px; overflow: hidden;
+      display: flex; flex-direction: column;
+    }
+    .r2-thumb { aspect-ratio: 16/10; background: #ebe3d5; overflow: hidden; }
+    .r2-thumb img, .r2-thumb video { width: 100%; height: 100%; object-fit: cover; display: block; }
+    .r2-meta { padding: 10px 12px; font-size: 11px; flex: 1; display: flex; flex-direction: column; justify-content: space-between; gap: 8px; }
+    .r2-key { font-family: ui-monospace, Consolas, monospace; word-break: break-all; color: var(--ink); }
+    .toast {
+      position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%);
+      background: var(--ink); color: #fff; padding: 9px 18px; border-radius: 999px;
+      font-size: 12px; opacity: 0; pointer-events: none; transition: opacity 0.25s;
+    }
+    .toast.show { opacity: 1; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <div class="logo">R2</div>
+      <div>
+        <div class="title">magicyan418 · 相册上传器</div>
+        <div class="subtitle" id="statusSub">正在连接 Cloudflare R2...</div>
+      </div>
+    </div>
+    <div class="tabs">
+      <button class="tab active" id="tabUpload" onclick="switchTab('upload')">上传与实况识别</button>
+      <button class="tab" id="tabList" onclick="switchTab('list')">已上传管理</button>
+    </div>
+    <span class="badge" id="statusBadge">检测中</span>
+  </header>
+
+  <main>
+    <section id="panelUpload">
+      <div class="dropzone" id="dropzone" onclick="document.getElementById('fileInput').click()">
+        <div style="font-size:28px">✦</div>
+        <h2>拖入照片、安卓实况或短视频</h2>
+        <p>
+          支持小米 / Google 动态照片 <b>MVIMG_*.jpg</b>（自动无损拆出封面 + 视频）· 普通 JPG / PNG / WebP / GIF · 短视频 MP4 / MOV<br />
+          自动复用本机已保存的 R2 密钥（无需运行 PicGo）· 上传后可一键写入站点 <code>src/data/site.ts</code>
+        </p>
+        <input id="fileInput" type="file" multiple accept="image/*,video/*" style="display:none" />
+      </div>
+
+      <div class="queue" id="queue"></div>
+    </section>
+
+    <section id="panelList" style="display:none">
+      <div style="display:flex;justify-content:space-between;align-items:center;margin-bottom:14px">
+        <span class="subtitle" id="listCount">加载中...</span>
+        <button class="btn btn-ghost" onclick="loadR2List()">刷新列表</button>
+      </div>
+      <div class="r2-grid" id="r2Grid"></div>
+    </section>
+  </main>
+
+  <div class="toast" id="toast"></div>
+
+  <script>
+    let appStatus = { hasFfmpeg: false, siteTsExists: false };
+    const queue = [];
+
+    function toast(msg) {
+      const el = document.getElementById('toast');
+      el.textContent = msg;
+      el.classList.add('show');
+      setTimeout(() => el.classList.remove('show'), 2600);
+    }
+
+    function fmtSize(bytes) {
+      if (!bytes) return '0 KB';
+      if (bytes > 1024 * 1024) return (bytes / 1024 / 1024).toFixed(2) + ' MB';
+      return Math.round(bytes / 1024) + ' KB';
+    }
+
+    async function init() {
+      const res = await fetch('/api/status');
+      appStatus = await res.json();
+      const sub = document.getElementById('statusSub');
+      const badge = document.getElementById('statusBadge');
+      if (appStatus.configured) {
+        const host = String(appStatus.publicBaseUrl || '').replace(/^https?:\/\//, '');
+        sub.textContent = `${appStatus.bucket} · ${host} · 直连 R2（${appStatus.hasFfmpeg ? 'ffmpeg 可转码' : '原画上传'}）`;
+        badge.textContent = '● R2 已就绪';
+        badge.title = '直连 Cloudflare R2 接口，无需开启 PicGo';
+        badge.className = 'badge';
+      } else {
+        sub.textContent = '未检测到本机 R2 凭据，请先配置密钥或环境变量';
+        badge.textContent = '未配置 R2';
+        badge.title = '请先配置 R2 Access Key 与 Secret Key';
+        badge.className = 'badge warn';
+      }
+    }
+
+    function switchTab(tab) {
+      document.getElementById('tabUpload').classList.toggle('active', tab === 'upload');
+      document.getElementById('tabList').classList.toggle('active', tab === 'list');
+      document.getElementById('panelUpload').style.display = tab === 'upload' ? '' : 'none';
+      document.getElementById('panelList').style.display = tab === 'list' ? '' : 'none';
+      if (tab === 'list') loadR2List();
+    }
+
+    async function handleFiles(fileList) {
+      const files = Array.from(fileList || []);
+      const imgs = files.filter(f => /\.(jpe?g|png|webp|gif)$/i.test(f.name));
+      const vids = files.filter(f => /\.(mp4|mov|webm)$/i.test(f.name));
+      const usedVids = new Set();
+
+      for (const f of imgs) {
+        const stem = f.name.replace(/\.[^.]+$/, '').toLowerCase();
+        const companion = vids.find(v => !usedVids.has(v.name) && v.name.replace(/\.[^.]+$/, '').toLowerCase() === stem);
+        toast(`正在解析 ${f.name}...`);
+        const res = await fetch('/api/stage', {
+          method: 'POST',
+          headers: { 'x-file-name': encodeURIComponent(f.name) },
+          body: f,
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          toast(`解析失败: ${data.error || res.status}`);
+          continue;
+        }
+        if (companion && data.mediaType === 'image') {
+          usedVids.add(companion.name);
+          const pairRes = await fetch('/api/stage', {
+            method: 'POST',
+            headers: { 'x-file-name': encodeURIComponent(companion.name), 'x-pair-id': data.id },
+            body: companion,
+          });
+          const pairData = await pairRes.json();
+          if (pairRes.ok) {
+            data.mediaType = 'live';
+            data.hasVideo = true;
+            data.videoSize = pairData.videoSize;
+            data.videoPreviewUrl = pairData.videoPreviewUrl;
+          }
+        }
+        queue.unshift({
+          ...data,
+          title: data.suggestedTitle || '',
+          series: data.mediaType === 'live' ? '日常' : '城市',
+          location: '',
+          tags: data.mediaType === 'live' ? '实况' : '',
+          caption: '',
+          writeSiteTs: appStatus.siteTsExists,
+          transcode: appStatus.hasFfmpeg && data.mediaType !== 'image',
+          uploaded: null,
+        });
+        renderQueue();
+        if (data.isMotionPhoto) {
+          toast(`已识别安卓实况照片！拆出封面 ${fmtSize(data.coverSize)} + 视频 ${fmtSize(data.videoSize)}`);
+        } else if (companion) {
+          toast(`已自动配对实况照片：${f.name} + ${companion.name}`);
+        }
+      }
+
+      for (const v of vids) {
+        if (usedVids.has(v.name)) continue;
+        toast(`正在解析 ${v.name}...`);
+        const res = await fetch('/api/stage', {
+          method: 'POST',
+          headers: { 'x-file-name': encodeURIComponent(v.name) },
+          body: v,
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          toast(`解析失败: ${data.error || res.status}`);
+          continue;
+        }
+        queue.unshift({
+          ...data,
+          title: data.suggestedTitle || '',
+          series: '视频',
+          location: '',
+          tags: '视频',
+          caption: '',
+          writeSiteTs: appStatus.siteTsExists,
+          transcode: appStatus.hasFfmpeg,
+          uploaded: null,
+        });
+        renderQueue();
+      }
+    }
+
+    function renderQueue() {
+      const container = document.getElementById('queue');
+      container.innerHTML = queue.map((it, idx) => `
+        <div class="card" id="card-${it.id}">
+          <div class="preview">
+            ${it.hasCover
+              ? `<img src="${it.coverPreviewUrl}" alt="preview" />`
+              : `<video src="${it.videoPreviewUrl}" controls muted playsinline></video>`}
+            ${it.mediaType === 'live' && it.videoPreviewUrl
+              ? `<video class="live-vid" src="${it.videoPreviewUrl}" muted loop playsinline onmouseover="this.play()" onmouseout="this.pause();this.currentTime=0"></video>`
+              : ''}
+            <span class="pill ${it.mediaType === 'live' ? 'live' : ''}">
+              ${it.mediaType === 'live' ? 'LIVE · 悬停预览' : it.mediaType === 'video' ? 'VIDEO' : 'IMAGE'}
+            </span>
+          </div>
+          <div class="form-grid">
+            <div>
+              <label>标题</label>
+              <input value="${escapeAttr(it.title)}" oninput="queue[${idx}].title=this.value" placeholder="给这张作品起个标题" />
+            </div>
+            <div>
+              <label>分类</label>
+              <select onchange="queue[${idx}].series=this.value">
+                ${['日常', '城市', '光影', '桌面', '自然', '旅行', '插画', '趣味', '视频'].map(s => `<option ${it.series===s?'selected':''}>${s}</option>`).join('')}
+              </select>
+            </div>
+            <div>
+              <label>拍摄地点</label>
+              <input value="${escapeAttr(it.location)}" oninput="queue[${idx}].location=this.value" placeholder="例如：西湖 · 杭州" />
+            </div>
+            <div>
+              <label>标签（空格或逗号分隔）</label>
+              <input value="${escapeAttr(it.tags)}" oninput="queue[${idx}].tags=this.value" placeholder="例如：日落 实况 旅行" />
+            </div>
+            <div>
+              <label>拍摄日期</label>
+              <input value="${escapeAttr(it.date)}" oninput="queue[${idx}].date=this.value" />
+            </div>
+            <div>
+              <label>设备 / 画幅</label>
+              <div style="display:flex;gap:6px">
+                <input value="${escapeAttr(it.camera)}" oninput="queue[${idx}].camera=this.value" />
+                <select style="width:92px" onchange="queue[${idx}].aspect=this.value">
+                  <option value="wide" ${it.aspect==='wide'?'selected':''}>横图</option>
+                  <option value="tall" ${it.aspect==='tall'?'selected':''}>竖图</option>
+                  <option value="square" ${it.aspect==='square'?'selected':''}>方图</option>
+                </select>
+              </div>
+            </div>
+            <div class="full">
+              <label>文案说明（选填）</label>
+              <textarea oninput="queue[${idx}].caption=this.value" placeholder="写一句当时的心情或故事...">${escapeHtml(it.caption)}</textarea>
+            </div>
+            <div class="actions">
+              <div class="checks">
+                <label><input type="checkbox" ${it.writeSiteTs?'checked':''} onchange="queue[${idx}].writeSiteTs=this.checked" ${appStatus.siteTsExists?'':'disabled'} /> 同步写入网站相册</label>
+                <label><input type="checkbox" ${it.transcode?'checked':''} onchange="queue[${idx}].transcode=this.checked" ${appStatus.hasFfmpeg?'':'disabled'} /> 转码 H.264${appStatus.hasFfmpeg?'':' (需装 ffmpeg)'}</label>
+              </div>
+              <div style="display:flex;gap:8px">
+                <button class="btn btn-ghost" onclick="removeItem(${idx})">移除</button>
+                <button class="btn btn-primary" ${it.uploaded?'disabled':''} onclick="uploadItem(${idx}, this)">
+                  ${it.uploaded ? '已上传 ✓' : '上传到 R2'}
+                </button>
+              </div>
+            </div>
+            ${it.uploaded ? `
+              <div class="result-box">
+                <span>已上传到 <b>${it.uploaded.entry.r2Key || it.uploaded.entry.videoKey}</b>${it.uploaded.updatedSiteTs ? ' · 已写入 src/data/site.ts' : ''}</span>
+                <button class="btn btn-ghost" style="padding:4px 10px" onclick='copyText(${JSON.stringify(it.uploaded.coverUrl || it.uploaded.videoUrl)})'>复制直链</button>
+              </div>
+            ` : ''}
+          </div>
+        </div>
+      `).join('');
+    }
+
+    function escapeHtml(s) {
+      return String(s || '').replace(/[&<>]/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;'}[c]));
+    }
+    function escapeAttr(s) {
+      return escapeHtml(s).replace(/"/g, '&quot;');
+    }
+
+    function removeItem(idx) {
+      queue.splice(idx, 1);
+      renderQueue();
+    }
+
+    async function uploadItem(idx, btn) {
+      const it = queue[idx];
+      btn.disabled = true;
+      btn.textContent = '上传中...';
+      try {
+        const res = await fetch('/api/upload', {
+          method: 'POST',
+          headers: { 'Content-Type': 'application/json' },
+          body: JSON.stringify({
+            id: it.id,
+            title: it.title,
+            series: it.series,
+            date: it.date,
+            location: it.location,
+            tags: it.tags,
+            camera: it.camera,
+            aspect: it.aspect,
+            caption: it.caption,
+            writeSiteTs: it.writeSiteTs,
+            transcode: it.transcode,
+          }),
+        });
+        const data = await res.json();
+        if (!res.ok) throw new Error(data.error || `HTTP ${res.status}`);
+        it.uploaded = data;
+        toast(data.updatedSiteTs ? '上传成功，并已写入网站相册！' : '上传到 R2 成功！');
+        renderQueue();
+      } catch (e) {
+        btn.disabled = false;
+        btn.textContent = '重试上传';
+        toast('上传失败: ' + e.message);
+      }
+    }
+
+    async function copyText(txt) {
+      try {
+        await navigator.clipboard.writeText(txt);
+        toast('已复制链接');
+      } catch {
+        toast(txt);
+      }
+    }
+
+    async function loadR2List() {
+      const grid = document.getElementById('r2Grid');
+      const count = document.getElementById('listCount');
+      count.textContent = '读取 R2 桶中...';
+      const res = await fetch('/api/list');
+      const data = await res.json();
+      if (!res.ok) {
+        count.textContent = '读取失败: ' + (data.error || res.status);
+        return;
+      }
+      count.textContent = `共 ${data.objects.length} 个对象`;
+      grid.innerHTML = data.objects.map(o => `
+        <div class="r2-card">
+          <div class="r2-thumb">
+            ${o.isVideo
+              ? `<video src="${o.url}" muted playsinline preload="metadata"></video>`
+              : `<img src="${o.url}" loading="lazy" />`}
+          </div>
+          <div class="r2-meta">
+            <div>
+              <div class="r2-key">${escapeHtml(o.key)}</div>
+              <div class="subtitle" style="margin-top:4px">${fmtSize(o.size)} · ${o.lastModified.slice(0, 10)}</div>
+            </div>
+            <div style="display:flex;gap:6px">
+              <button class="btn btn-ghost" style="flex:1;padding:5px" onclick='copyText(${JSON.stringify(o.url)})'>复制直链</button>
+              <button class="btn btn-danger" style="padding:5px 10px" onclick='deleteObj(${JSON.stringify(o.key)})'>删除</button>
+            </div>
+          </div>
+        </div>
+      `).join('');
+    }
+
+    async function deleteObj(key) {
+      if (!confirm('确认从 Cloudflare R2 永久删除：\n' + key)) return;
+      const res = await fetch('/api/object?key=' + encodeURIComponent(key), { method: 'DELETE' });
+      if (res.ok) {
+        toast('已删除');
+        loadR2List();
+      } else {
+        toast('删除失败');
+      }
+    }
+
+    const dz = document.getElementById('dropzone');
+    dz.addEventListener('dragover', e => { e.preventDefault(); dz.classList.add('drag'); });
+    dz.addEventListener('dragleave', () => dz.classList.remove('drag'));
+    dz.addEventListener('drop', e => {
+      e.preventDefault();
+      dz.classList.remove('drag');
+      handleFiles(e.dataTransfer.files);
+    });
+    document.getElementById('fileInput').addEventListener('change', e => {
+      handleFiles(e.target.files);
+      e.target.value = '';
+    });
+
+    init();
+  </script>
+</body>
+</html>

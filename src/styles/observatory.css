@@ -141,7 +141,7 @@
   transition: transform 0.4s cubic-bezier(0.22, 1, 0.36, 1), box-shadow 0.4s ease, border-color 0.3s ease;
 }
 .photo-print:hover {
-  transform: translateY(-5px) rotate(-0.4deg);
+  transform: translateY(-4px);
   border-color: var(--coral);
   box-shadow: 0 18px 40px rgba(66, 51, 37, 0.13);
 }

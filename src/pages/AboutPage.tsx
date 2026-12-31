@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { CAPABILITIES, TIMELINE } from '../data/site';
+import { ExternalLink, FileText, Github } from 'lucide-react';
+import { AVATAR_URL, CAPABILITIES, RESUME_URL, TIMELINE } from '../data/site';
 
 interface AboutPageProps {
   onNotify: (msg: string) => void;
@@ -27,11 +28,15 @@ export function AboutPage({ onNotify }: AboutPageProps) {
 
         <div className="relative p-7 rounded-3xl border border-[var(--line)] bg-[var(--surface)] shadow-sm space-y-5">
           <div className="flex items-start justify-between gap-4">
-            <div className="w-16 h-16 rounded-2xl bg-[var(--coral-soft)] border border-[var(--coral)]/25 flex items-center justify-center font-serif-ed italic text-3xl text-[var(--coral)]">
-              M
+            <div className="w-[72px] h-[72px] rounded-full overflow-hidden ring-2 ring-[#F2CC7B]/80 ring-offset-2 ring-offset-[var(--surface)] bg-[#FFCC00] shadow-sm shrink-0">
+              <img
+                src={AVATAR_URL}
+                alt="magicyan418 头像"
+                className="w-full h-full object-cover scale-[1.06]"
+              />
             </div>
             <button
-              onClick={() => onNotify('04·18 · 保持好奇，永远相信无限可能 ✨')}
+              onClick={() => onNotify('04·18 · 慢节奏探索，保持好奇，无限进步 ✨')}
               title="点击印章"
               className="seal-418 px-3 py-1.5 rounded-lg font-mono-tech text-xs tracking-widest cursor-pointer leading-tight"
             >
@@ -44,19 +49,53 @@ export function AboutPage({ onNotify }: AboutPageProps) {
             <h2 className="font-serif-ed text-4xl text-[var(--ink)]">
               magicyan<span className="italic text-[var(--coral)]">418</span>
             </h2>
-            <p className="text-sm text-[var(--ink-muted)] mt-1">开发者 · 视觉与 3D 交互爱好者 · 偶尔写字</p>
+            <p className="text-sm text-[var(--ink-muted)] mt-1">AI 应用开发工程师 · 3年+ · 前端与桌面客户端</p>
+            <p className="font-serif-ed italic text-sm text-[var(--coral)] mt-2">
+              “慢节奏探索，保持好奇，无限进步。”
+            </p>
           </div>
           <p className="text-sm text-[var(--ink-body)] leading-relaxed">
-            这里是预留的个人介绍段落。你可以写下自己擅长的技术栈、平时喜欢的音乐或游戏、做这个小站的初衷，或者正在推进的小目标。
+            平时有点宅，爱听音乐，打打三角洲行动、王者荣耀，也在英雄联盟里坚持康复训练中。希望自己越来越好、拥有更多爱好。代码里长期做 React / TypeScript / Next.js 与 LLM、RAG、Agent 落地，也喜欢折腾桌面端和 3D 交互——<span className="text-[var(--ink)] font-medium">magic</span> 是魔法与无限可能，<span className="text-[var(--ink)] font-medium">yan</span> 是我的姓氏，<span className="text-[var(--ink)] font-medium">418</span> 是生日。
           </p>
+          <div className="flex flex-wrap gap-1.5">
+            {['有点宅', '听音乐', '三角洲行动', '王者荣耀', 'LOL 康复训练中', '无限进步'].map((tag) => (
+              <span
+                key={tag}
+                className="px-2.5 py-0.5 rounded-full bg-[var(--bg-soft)] border border-[var(--line)] font-mono-tech text-[11px] text-[var(--ink-body)]"
+              >
+                {tag}
+              </span>
+            ))}
+          </div>
+          <div className="flex flex-wrap gap-2.5 pt-1">
+            <a
+              href={RESUME_URL}
+              target="_blank"
+              rel="noreferrer"
+              className="flex-1 min-w-[140px] inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full bg-[var(--coral)] hover:bg-[#b55636] text-white text-xs font-medium transition shadow-xs"
+            >
+              <FileText className="w-3.5 h-3.5" />
+              查看在线简历
+              <ExternalLink className="w-3 h-3" />
+            </a>
+            <a
+              href="https://github.com/magicyan418"
+              target="_blank"
+              rel="noreferrer"
+              className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-full border border-[var(--line-strong)] hover:border-[var(--sage)] bg-[var(--bg)] text-[var(--ink)] text-xs font-medium transition"
+            >
+              <Github className="w-3.5 h-3.5" />
+              GitHub
+            </a>
+          </div>
           <div className="pt-4 border-t border-[var(--line)] grid grid-cols-2 gap-4 font-mono-tech text-xs">
             <div>
-              <div className="text-[var(--ink-muted)]">TIMEZONE</div>
-              <div className="text-[var(--ink)] mt-0.5 font-medium">UTC+08 / CST</div>
+              <div className="text-[var(--ink-muted)]">LOCATION</div>
+              <div className="text-[var(--ink)] mt-0.5 font-medium">四川 · 成都</div>
             </div>
             <div>
               <div className="text-[var(--ink-muted)]">STATUS</div>
-              <div className="text-[var(--sage)] mt-0.5 font-medium">BREWING IDEAS</div>
+              <div className="text-[var(--sage)] mt-0.5 font-medium">慢节奏探索 · 找机会中</div>
             </div>
           </div>
         </div>

@@ -1,11 +1,15 @@
+import { useEffect, useRef, useState } from 'react';
+import { CircleDot, Play, Volume2, VolumeX } from 'lucide-react';
 import type { GalleryItem } from '../types';
 
 interface GalleryPlateProps {
   item: GalleryItem;
+  r2BaseUrl?: string;
+  inLightbox?: boolean;
   className?: string;
 }
 
-const SUNLIT_PALETTES: Record<GalleryItem['motif'], [string, string, string]> = {
+const SUNLIT_PALETTES: Record<NonNullable<GalleryItem['motif']>, [string, string, string]> = {
   horizon: ['#e9dfd0', '#c7d3c9', '#c96442'],
   window:  ['#f4ede1', '#d8e3da', '#c96442'],
   desk:    ['#efe7da', '#cbd5cc', '#b89352'],
@@ -14,19 +18,229 @@ const SUNLIT_PALETTES: Record<GalleryItem['motif'], [string, string, string]> = 
   prism:   ['#f5efe4', '#7fc8c8', '#c96442'],
 };
 
-export function GalleryPlate({ item, className = '' }: GalleryPlateProps) {
-  if (item.imageUrl) {
+function joinR2Url(key?: string, r2PublicBaseUrl?: string): string | undefined {
+  if (!key || !r2PublicBaseUrl) return undefined;
+  return `${r2PublicBaseUrl.replace(/\/+$/, '')}/${key.replace(/^\/+/, '')}`;
+}
+
+export function resolveGalleryImageUrl(
+  item: GalleryItem,
+  r2PublicBaseUrl?: string,
+  useThumb = false
+): string | undefined {
+  if (useThumb && item.thumbKey && r2PublicBaseUrl) {
+    return joinR2Url(item.thumbKey, r2PublicBaseUrl);
+  }
+  if (item.imageUrl) return item.imageUrl;
+  return joinR2Url(item.r2Key, r2PublicBaseUrl);
+}
+
+export function resolveGalleryLiveVideoUrl(item: GalleryItem, r2PublicBaseUrl?: string): string | undefined {
+  if (item.liveVideoUrl) return item.liveVideoUrl;
+  return joinR2Url(item.liveVideoKey, r2PublicBaseUrl);
+}
+
+export function resolveGalleryVideoUrl(item: GalleryItem, r2PublicBaseUrl?: string): string | undefined {
+  if (item.videoUrl) return item.videoUrl;
+  return joinR2Url(item.videoKey, r2PublicBaseUrl);
+}
+
+export function getGalleryMediaKind(item: GalleryItem, r2PublicBaseUrl?: string): 'image' | 'live' | 'video' {
+  if (item.mediaType === 'video' || resolveGalleryVideoUrl(item, r2PublicBaseUrl)) return 'video';
+  if (item.mediaType === 'live' || resolveGalleryLiveVideoUrl(item, r2PublicBaseUrl)) return 'live';
+  return 'image';
+}
+
+export function GalleryPlate({
+  item,
+  r2BaseUrl,
+  inLightbox = false,
+  className = '',
+}: GalleryPlateProps) {
+  const imageSrc = resolveGalleryImageUrl(item, r2BaseUrl, !inLightbox);
+  const liveVideoSrc = resolveGalleryLiveVideoUrl(item, r2BaseUrl);
+  const videoSrc = resolveGalleryVideoUrl(item, r2BaseUrl);
+  const kind = getGalleryMediaKind(item, r2BaseUrl);
+
+  const videoRef = useRef<HTMLVideoElement | null>(null);
+  const [livePlaying, setLivePlaying] = useState(false);
+  const [muted, setMuted] = useState(true);
+
+  useEffect(() => {
+    setLivePlaying(false);
+    setMuted(true);
+    if (videoRef.current) {
+      videoRef.current.pause();
+      videoRef.current.currentTime = 0;
+    }
+  }, [item.id, inLightbox]);
+
+  const startLive = () => {
+    const v = videoRef.current;
+    if (!v) return;
+    setLivePlaying(true);
+    v.currentTime = 0;
+    v.play().catch(() => {
+      setLivePlaying(false);
+    });
+  };
+
+  const stopLive = () => {
+    const v = videoRef.current;
+    setLivePlaying(false);
+    if (v) {
+      v.pause();
+      v.currentTime = 0;
+    }
+  };
+
+  // Standalone short video
+  if (kind === 'video' && videoSrc) {
+    if (inLightbox) {
+      return (
+        <video
+          src={videoSrc}
+          poster={imageSrc}
+          controls
+          playsInline
+          autoPlay
+          className={`w-full h-full object-contain bg-[#1b1714] ${className}`}
+        />
+      );
+    }
+    return (
+      <div className="relative w-full h-full overflow-hidden bg-[#1b1714]">
+        {imageSrc ? (
+          <img
+            src={imageSrc}
+            alt={item.title}
+            loading="lazy"
+            decoding="async"
+            className={`w-full h-full object-cover ${className}`}
+          />
+        ) : (
+          <video
+            src={videoSrc}
+            muted
+            playsInline
+            preload="metadata"
+            className={`w-full h-full object-cover ${className}`}
+          />
+        )}
+        <span className="absolute top-2.5 left-2.5 inline-flex items-center gap-1 px-2 py-0.5 rounded-full bg-[#1f1b18]/65 backdrop-blur-sm text-[#f6f1e8] font-mono-tech text-[10px] tracking-wider">
+          <Play className="w-2.5 h-2.5 fill-current" /> VIDEO
+        </span>
+      </div>
+    );
+  }
+
+  // Phone Live Photo (static image + companion short video on hover / long-press / toggle)
+  if (kind === 'live' && imageSrc && liveVideoSrc) {
+    return (
+      <div
+        className="relative w-full h-full overflow-hidden select-none"
+        onPointerEnter={(e) => {
+          if (!inLightbox && e.pointerType === 'mouse') startLive();
+        }}
+        onPointerLeave={(e) => {
+          if (!inLightbox && e.pointerType === 'mouse') stopLive();
+        }}
+        onPointerDown={(e) => {
+          if (!inLightbox && e.pointerType !== 'mouse') startLive();
+        }}
+        onPointerUp={(e) => {
+          if (!inLightbox && e.pointerType !== 'mouse') stopLive();
+        }}
+        onPointerCancel={() => {
+          if (!inLightbox) stopLive();
+        }}
+      >
+        <img
+          src={imageSrc}
+          alt={item.title}
+          loading={inLightbox ? 'eager' : 'lazy'}
+          decoding="async"
+          className={
+            inLightbox
+              ? `max-w-full max-h-[68dvh] w-auto h-auto object-contain block ${className}`
+              : `w-full h-auto block object-cover ${className}`
+          }
+        />
+
+        <video
+          ref={videoRef}
+          src={liveVideoSrc}
+          poster={imageSrc}
+          muted={muted}
+          playsInline
+          loop={inLightbox}
+          preload="metadata"
+          onEnded={() => {
+            if (!inLightbox) setLivePlaying(false);
+          }}
+          className={`absolute inset-0 w-full h-full object-contain transition-opacity duration-300 ${
+            livePlaying ? 'opacity-100' : 'opacity-0 pointer-events-none'
+          }`}
+        />
+
+        {/* Tactile frosted LIVE pill */}
+        <button
+          type="button"
+          onClick={(e) => {
+            if (!inLightbox) return;
+            e.stopPropagation();
+            if (livePlaying) stopLive();
+            else startLive();
+          }}
+          title={inLightbox ? '点击播放/停止实况' : '悬停或长按播放实况'}
+          className={`absolute top-2.5 left-2.5 z-10 inline-flex items-center gap-1 px-2 py-0.5 rounded-full backdrop-blur-md font-mono-tech text-[10px] tracking-wider transition ${
+            inLightbox ? 'cursor-pointer' : 'pointer-events-none'
+          } ${
+            livePlaying
+              ? 'bg-[var(--coral)]/90 text-white shadow-sm'
+              : 'bg-[#fbf8f3]/82 text-[#1f1b18] border border-[#1f1b18]/12'
+          }`}
+        >
+          <CircleDot className={`w-3 h-3 ${livePlaying ? 'animate-pulse' : ''}`} />
+          {livePlaying ? 'LIVE · 播放中' : 'LIVE'}
+        </button>
+
+        {/* Optional mute toggle inside lightbox */}
+        {inLightbox && (
+          <button
+            type="button"
+            onClick={(e) => {
+              e.stopPropagation();
+              setMuted((m) => !m);
+            }}
+            title={muted ? '开启实况声音' : '静音'}
+            className="absolute top-2.5 right-2.5 z-10 p-1.5 rounded-full bg-[#fbf8f3]/82 backdrop-blur-md border border-[#1f1b18]/12 text-[#1f1b18] hover:border-[var(--coral)] transition cursor-pointer"
+          >
+            {muted ? <VolumeX className="w-3.5 h-3.5" /> : <Volume2 className="w-3.5 h-3.5" />}
+          </button>
+        )}
+      </div>
+    );
+  }
+
+  // Standard image (JPG / PNG / WebP / GIF / animated WebP)
+  if (imageSrc) {
     return (
       <img
-        src={item.imageUrl}
+        src={imageSrc}
         alt={item.title}
-        loading="lazy"
-        className={`w-full h-full object-cover ${className}`}
+        loading={inLightbox ? 'eager' : 'lazy'}
+        decoding="async"
+        className={
+          inLightbox
+            ? `max-w-full max-h-[68dvh] w-auto h-auto object-contain block ${className}`
+            : `w-full h-auto block ${className}`
+        }
       />
     );
   }
 
-  const [bg, mid, accent] = SUNLIT_PALETTES[item.motif] || ['#f2ece1', '#bdd0c4', '#c96442'];
+  const [bg, mid, accent] = SUNLIT_PALETTES[item.motif || 'horizon'] || ['#f2ece1', '#bdd0c4', '#c96442'];
 
   return (
     <svg viewBox="0 0 400 280" preserveAspectRatio="xMidYMid slice" className={`w-full h-full block ${className}`}>

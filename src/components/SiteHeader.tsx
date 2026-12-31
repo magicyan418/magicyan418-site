@@ -1,7 +1,8 @@
 import { useEffect, useState } from 'react';
-import { RotateCcw, Sparkles, Volume2, VolumeX } from 'lucide-react';
+import { RotateCcw, Volume2, VolumeX } from 'lucide-react';
 import type { RouteKey } from '../types';
 import { ROUTES } from '../data/site';
+import { BrandMark } from './BrandMark';
 
 interface SiteHeaderProps {
   route: RouteKey;
@@ -50,9 +51,7 @@ export function SiteHeader({
           onClick={() => onNavigate('home')}
           className="flex items-center gap-2.5 text-left shrink-0 cursor-pointer group"
         >
-          <span className="w-8 h-8 rounded-xl bg-[var(--coral)] text-white flex items-center justify-center shadow-sm transition-transform duration-300 group-hover:rotate-12">
-            <Sparkles className="w-4 h-4" />
-          </span>
+          <BrandMark className="w-8 h-8 rounded-[10px] shadow-sm transition-transform duration-300 group-hover:scale-105 group-hover:-rotate-3 shrink-0" />
           <span
             className={`font-serif-ed text-xl tracking-tight font-medium transition-colors duration-500 ${
               darkScene ? 'text-[#f6f1e8]' : 'text-[var(--ink)]'

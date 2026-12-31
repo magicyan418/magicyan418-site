@@ -1,0 +1,36 @@
+{
+  "items": [
+    {
+      "id": "2026-12-hangzhou-live",
+      "frameNo": "01A",
+      "title": "实况照片示例",
+      "mediaType": "live",
+      "series": "城市",
+      "date": "2026.12.30",
+      "location": "西湖 · 杭州",
+      "tags": ["实况", "日落", "湖面"],
+      "camera": "iPhone Live Photo",
+      "exif": "24mm · f/1.8",
+      "caption": "静态封面用 r2Key，配套短视频用 liveVideoKey（推荐转为 H.264 .mp4，悬停/长按自动播放）。",
+      "aspect": "tall",
+      "r2Key": "gallery/live/2026-12-sunset.jpg",
+      "liveVideoKey": "gallery/live/2026-12-sunset.mp4"
+    },
+    {
+      "id": "2026-12-short-video",
+      "frameNo": "02A",
+      "title": "独立短视频示例",
+      "mediaType": "video",
+      "series": "旅行",
+      "date": "2026.12.30",
+      "location": "海边",
+      "tags": ["视频", "海风"],
+      "camera": "Cloudflare R2",
+      "exif": "MP4 · H.264",
+      "caption": "独立视频只需填写 videoKey（可选填 r2Key 作为视频封面）。",
+      "aspect": "wide",
+      "r2Key": "gallery/videos/sea-cover.jpg",
+      "videoKey": "gallery/videos/sea.mp4"
+    }
+  ]
+}

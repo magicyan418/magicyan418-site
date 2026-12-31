@@ -6,7 +6,8 @@
   "scripts": {
     "dev": "vite",
     "build": "tsc -b && vite build",
-    "preview": "vite preview"
+    "preview": "vite preview",
+    "r2-uploader": "node tools/r2-uploader/server.mjs"
   },
   "dependencies": {
     "dompurify": "^3.2.4",
